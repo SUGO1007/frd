@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRD Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>FRD Generator</h1>
+        <form id="frdForm">
+            <div class="form-group">
+                <label for="projectName">Project Name*</label>
+                <input type="text" id="projectName" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="projectDescription">Project Description*</label>
+                <textarea id="projectDescription" rows="3" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="stakeholders">Stakeholders</label>
+                <input type="text" id="stakeholders" placeholder="Comma separated list of stakeholders">
+            </div>
+            
+            <div class="form-group">
+                <label for="objectives">Objectives</label>
+                <textarea id="objectives" rows="2" placeholder="Project goals and objectives"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="constraints">Constraints</label>
+                <textarea id="constraints" rows="2" placeholder="Any technical or business constraints"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="technologies">Technologies</label>
+                <input type="text" id="technologies" placeholder="e.g., Python, React, PostgreSQL">
+            </div>
+            
+            <button type="submit" id="generateBtn">Generate FRD</button>
+        </form>
+        
+        <div id="loading" style="display: none;">Generating FRD, please wait...</div>
+        
+        <div id="result" class="result-container" style="display: none;">
+            <h2>Generated FRD</h2>
+            <div id="frdContent" class="frd-content"></div>
+            <button id="copyBtn" class="copy-btn">Copy to Clipboard</button>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
