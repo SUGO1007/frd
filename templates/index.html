@@ -3,54 +3,155 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FRD Generator</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>FRD Generator with AI Agents</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="container">
-        <h1>FRD Generator</h1>
-        <form id="frdForm">
-            <div class="form-group">
-                <label for="projectName">Project Name*</label>
-                <input type="text" id="projectName" required>
+        <h1>FRD Generator with AI Agents</h1>
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="frd-tab">FRD Generator</button>
+            <button class="tab-btn" data-tab="testcase-tab">Test Case Generator</button>
+            <button class="tab-btn" data-tab="codequality-tab">Code Quality Checker</button>
+        </div>
+
+        <!-- FRD Generator Tab -->
+        <div id="frd-tab" class="tab-content active">
+            <form id="frdForm">
+                <!-- Model Selection -->
+                <div class="form-group">
+                    <label for="llmProvider">AI Provider</label>
+                    <select id="llmProvider" class="form-control" required>
+                        <option value="openai">OpenAI</option>
+                        <option value="ollama">Local (Ollama)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="modelSelect">Model</label>
+                    <select id="modelSelect" class="form-control" required>
+                        <option value="">Loading models...</option>
+                    </select>
+                    <small id="modelHelp" class="form-text text-muted">Select the AI model to use for generation</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="projectName">Project Name*</label>
+                    <input type="text" id="projectName" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="projectDescription">Project Description*</label>
+                    <textarea id="projectDescription" rows="3" class="form-control" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="stakeholders">Stakeholders</label>
+                    <input type="text" id="stakeholders" class="form-control" placeholder="Comma separated list of stakeholders">
+                </div>
+                
+                <div class="form-group">
+                    <label for="objectives">Objectives</label>
+                    <textarea id="objectives" rows="2" class="form-control" placeholder="Project goals and objectives"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="constraints">Constraints</label>
+                    <textarea id="constraints" rows="2" class="form-control" placeholder="Any technical or business constraints"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="technologies">Technologies</label>
+                    <input type="text" id="technologies" class="form-control" placeholder="e.g., Python, React, PostgreSQL">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" id="generateBtn" class="btn primary">Generate FRD</button>
+                    <button type="button" id="downloadPdfBtn" class="btn secondary" disabled>Download FRD (PDF)</button>
+                </div>
+            </form>
+            
+            <div id="loading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <span>Generating FRD, please wait...</span>
             </div>
             
-            <div class="form-group">
-                <label for="projectDescription">Project Description*</label>
-                <textarea id="projectDescription" rows="3" required></textarea>
+            <div id="result" class="result-container" style="display: none;">
+                <div class="result-header">
+                    <h2>Generated FRD</h2>
+                    <div class="action-buttons">
+                        <button id="copyBtn" class="btn icon-btn" title="Copy to Clipboard">
+                            <i class="material-icons">content_copy</i>
+                        </button>
+                        <button id="downloadTxtBtn" class="btn icon-btn" title="Download as Text">
+                            <i class="material-icons">download</i>
+                        </button>
+                    </div>
+                </div>
+                <div id="frdContent" class="frd-content"></div>
             </div>
-            
+        </div>
+
+        <!-- Test Case Generator Tab -->
+        <div id="testcase-tab" class="tab-content">
             <div class="form-group">
-                <label for="stakeholders">Stakeholders</label>
-                <input type="text" id="stakeholders" placeholder="Comma separated list of stakeholders">
+                <label for="testCaseModel">Select Model:</label>
+                <select id="testCaseModel" class="form-control">
+                    <option value="">Loading models...</option>
+                </select>
             </div>
-            
             <div class="form-group">
-                <label for="objectives">Objectives</label>
-                <textarea id="objectives" rows="2" placeholder="Project goals and objectives"></textarea>
+                <label for="frdInput">Paste FRD content or requirements:</label>
+                <textarea id="frdInput" rows="10" class="form-control" placeholder="Paste your FRD or requirements here..."></textarea>
             </div>
-            
+            <button id="generateTestCasesBtn" class="btn primary">Generate Test Cases</button>
+            <div id="testCasesLoading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <span>Generating test cases, please wait...</span>
+            </div>
+            <div id="testCasesResult" class="result-container" style="display: none;">
+                <h3>Generated Test Cases</h3>
+                <div id="testCasesContent" class="frd-content"></div>
+                <button id="downloadTestCasesBtn" class="btn secondary">Download Test Cases</button>
+            </div>
+        </div>
+
+        <!-- Code Quality Checker Tab -->
+        <div id="codequality-tab" class="tab-content">
             <div class="form-group">
-                <label for="constraints">Constraints</label>
-                <textarea id="constraints" rows="2" placeholder="Any technical or business constraints"></textarea>
+                <label for="codeModel">Select Model:</label>
+                <select id="codeModel" class="form-control">
+                    <option value="">Loading models...</option>
+                </select>
             </div>
-            
             <div class="form-group">
-                <label for="technologies">Technologies</label>
-                <input type="text" id="technologies" placeholder="e.g., Python, React, PostgreSQL">
+                <label for="codeInput">Paste your code:</label>
+                <textarea id="codeInput" rows="15" class="form-control" placeholder="Paste your code here..."></textarea>
             </div>
-            
-            <button type="submit" id="generateBtn">Generate FRD</button>
-        </form>
-        
-        <div id="loading" style="display: none;">Generating FRD, please wait...</div>
-        
-        <div id="result" class="result-container" style="display: none;">
-            <h2>Generated FRD</h2>
-            <div id="frdContent" class="frd-content"></div>
-            <button id="copyBtn" class="copy-btn">Copy to Clipboard</button>
+            <div class="form-group">
+                <label>Or upload a file:</label>
+                <div class="file-upload-container">
+                    <input type="file" id="codeFile" class="file-upload" accept=".py,.js,.java,.c,.cpp,.cs,.go,.rb,.php,.ts">
+                    <label for="codeFile" class="file-upload-label">
+                        <i class="material-icons">upload</i>
+                        <span>Choose a file or drag it here</span>
+                    </label>
+                    <div id="fileName" class="file-name">No file selected</div>
+                </div>
+                <small class="form-text text-muted">Supported formats: .py, .js, .java, .c, .cpp, .cs, .go, .rb, .php, .ts</small>
+            </div>
+            <button id="analyzeCodeBtn" class="btn primary">Analyze Code Quality</button>
+            <div id="codeAnalysisLoading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <span>Analyzing code, please wait...</span>
+            </div>
+            <div id="codeAnalysisResult" class="result-container" style="display: none;">
+                <h3>Code Quality Analysis</h3>
+                <div id="codeAnalysisContent" class="frd-content"></div>
+            </div>
         </div>
     </div>
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>
